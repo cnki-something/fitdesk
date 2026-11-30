@@ -816,7 +816,7 @@ a{color:var(--main-d)}
     <div class="card" style="margin-top:20px">
       <div class="sec-head"><h3><span class="ic">🎯</span>今日热量预算</h3><span class="tag" id="budgetTag">按档案估算</span></div>
       <div id="budgetBox"></div>
-      <p class="desc" style="margin:12px 0 0">自动额度采用「体重（kg）× 2.2 × 11」估算，随最近记录的体重自动变化；跳操消耗按 50% 回补（上限 300 kcal）。首页「今日热量」卡的蛋白质/脂肪/碳水/膳食纤维推荐也按体重自动计算。仅为一般性参考，不替代医学或营养建议。</p>
+      <p class="desc" style="margin:12px 0 0">自动额度采用「体重（kg）× 2.2 × 11」估算，随最近记录的体重自动变化；运动消耗不计入额度、保持热量缺口。首页「今日热量」卡的蛋白质/脂肪/碳水/膳食纤维推荐也按体重自动计算。仅为一般性参考，不替代医学或营养建议。</p>
     </div>
 
     <div class="card">
@@ -1847,7 +1847,7 @@ function intakeModal(){
   showModal('<h3>🎯 每日摄入额度</h3>'+
     '<div class="mdesc">首页「还可以吃」= 每日额度 − 今日已记录摄入。自动额度按「体重 kg × 2.2 × 11」估算、随体重变化，当前自动值为 <b>'+b.autoTarget+' kcal</b>；也可以自己定一个数，或仅给今天临时调整。</div>'+
     '<div class="field"><label>额度方式</label><select id="igMode">'+
-      '<option value="auto"'+(def&&def.mode==='fixed'?'':' selected')+'>自动（按公式估算，跳操后略有回补）</option>'+
+      '<option value="auto"'+(def&&def.mode==='fixed'?'':' selected')+'>自动（按体重公式估算，不含运动消耗）</option>'+
       '<option value="fixed"'+(def&&def.mode==='fixed'?' selected':'')+'>自定义固定值（每天一样）</option>'+
     '</select></div>'+
     '<div class="field"><label>自定义每日额度（kcal，选「自定义」时生效）</label><input id="igFixed" type="number" min="800" max="4000" step="10" value="'+(def&&def.mode==='fixed'?num(def.kcal):'')+'" placeholder="例如 1400"></div>'+
@@ -1862,8 +1862,7 @@ function budget(mid){
     base=Math.round(kg*2.2*11);
     detail='体重 kg × 2.2 × 11';
   }
-  const back=Math.min(Math.round(kcalSum(workoutsOf(mid,today()))*0.5),300);
-  const autoTarget=Math.round((base+back)/10)*10;
+  const autoTarget=Math.round(base/10)*10;
   let target=autoTarget, src='auto';
   const goals=live(state.intakeGoals||[]);
   const dayGoal=goals.find(g=>g.memberId===mid&&g.type==='day'&&g.date===today()&&num(g.kcal)>0);
@@ -1871,7 +1870,7 @@ function budget(mid){
   if(dayGoal){ target=Math.round(num(dayGoal.kcal)); src='day'; }
   else if(defGoal&&defGoal.mode==='fixed'&&num(defGoal.kcal)>0){ target=Math.round(num(defGoal.kcal)); src='fixed'; }
   const eaten=kcalSum(live(state.meals).filter(x=>x.memberId===mid&&x.date===today()));
-  return {done,base,back,target,autoTarget,src,low:target-100,high:target+100,detail,eaten,kg};
+  return {done,base,target,autoTarget,src,low:target-100,high:target+100,detail,eaten,kg};
 }
 function recipeSet(){
   const seed=hash(today())+(num(state.settings.recipeOffset)||0)*7919;
@@ -2820,7 +2819,6 @@ function renderDiet(){
   $('#budgetBox').innerHTML=
     '<div class="preview" style="margin:0 0 13px"><b>'+b.low+'–'+b.high+'</b><span>kcal · 今日建议摄入区间</span></div>'+
     '<div class="stat-line"><span>每日热量预算（体重 kg × 2.2 × 11）</span><b>'+b.base+' kcal</b></div>'+
-    '<div class="stat-line"><span>今日跳操回补</span><b>+'+b.back+' kcal'+riceHint(b.back)+'</b></div>'+
     '<div class="stat-line"><span>今日已记录摄入</span><b>'+b.eaten+' kcal</b></div>'+
     '<div class="stat-line"><span>参考体重 / 估算方式</span><b>'+b.kg.toFixed(2)+' kg<small class="mini"> · '+b.detail+'</small></b></div>'+
     (b.done?'':'<div class="note warn" style="margin-top:11px">尚未记录体重，当前为通用参考值。先在首页「体重」卡记一次体重，热量预算与四大营养素推荐会自动按体重计算。</div>')+
