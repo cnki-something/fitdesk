@@ -761,9 +761,9 @@ a{color:var(--main-d)}
           </div>
           <div class="form-row"><div class="field"><label>内容</label><input id="mText" maxlength="60" placeholder="例如：糙米饭 + 鸡胸 + 西兰花"></div></div>
           <div class="form-row r4">
+            <div class="field"><label>碳水（g）</label><input id="mCarb" type="number" min="0" max="800" step="0.1" placeholder="选填"></div>
             <div class="field"><label>蛋白质（g）</label><input id="mPro" type="number" min="0" max="500" step="0.1" placeholder="选填"></div>
             <div class="field"><label>脂肪（g）</label><input id="mFat" type="number" min="0" max="500" step="0.1" placeholder="选填"></div>
-            <div class="field"><label>碳水（g）</label><input id="mCarb" type="number" min="0" max="800" step="0.1" placeholder="选填"></div>
             <div class="field"><label>纤维（g）</label><input id="mFib" type="number" min="0" max="200" step="0.1" placeholder="选填"></div>
           </div>
           <p class="mini" style="margin:-4px 0 10px;line-height:1.6">四项营养素选填，留空沿用之前录入的值；首页圆环按当日四餐合计显示进度。</p>
@@ -816,7 +816,7 @@ a{color:var(--main-d)}
     <div class="card" style="margin-top:20px">
       <div class="sec-head"><h3><span class="ic">🎯</span>今日热量预算</h3><span class="tag" id="budgetTag">按档案估算</span></div>
       <div id="budgetBox"></div>
-      <p class="desc" style="margin:12px 0 0">自动额度采用「体重（kg）× 2.2 × 11」估算，随最近记录的体重自动变化；运动消耗不计入额度、保持热量缺口。首页「今日热量」卡的蛋白质/脂肪/碳水/膳食纤维推荐也按体重自动计算。仅为一般性参考，不替代医学或营养建议。</p>
+      <p class="desc" style="margin:12px 0 0">自动额度采用「体重（kg）× 2.2 × 11」估算，随最近记录的体重自动变化；运动消耗不计入额度、保持热量缺口。首页「今日热量」卡的碳水/蛋白质/脂肪/膳食纤维推荐也按体重自动计算。仅为一般性参考，不替代医学或营养建议。</p>
     </div>
 
     <div class="card">
@@ -1496,9 +1496,9 @@ function mealQuickModal(slot){
       '<div class="field"><label>热量（kcal）</label><input id="mqKcal" type="number" min="0" max="3000" placeholder="例如 150"></div>'+
     '</div>'+
     '<div class="form-row r4">'+
+      '<div class="field"><label>碳水（g）</label><input id="mqCarb" type="number" min="0" max="800" step="0.1" placeholder="选填"></div>'+
       '<div class="field"><label>蛋白质（g）</label><input id="mqPro" type="number" min="0" max="500" step="0.1" placeholder="选填"></div>'+
       '<div class="field"><label>脂肪（g）</label><input id="mqFat" type="number" min="0" max="500" step="0.1" placeholder="选填"></div>'+
-      '<div class="field"><label>碳水（g）</label><input id="mqCarb" type="number" min="0" max="800" step="0.1" placeholder="选填"></div>'+
       '<div class="field"><label>纤维（g）</label><input id="mqFib" type="number" min="0" max="200" step="0.1" placeholder="选填"></div>'+
     '</div>'+
     '<button class="btn btn-primary btn-block" data-action="mq-add" style="margin-top:4px">＋ 添加这一样</button>'+
@@ -1513,7 +1513,7 @@ function renderMealQuickList(){
   box.innerHTML=rows.length
     ? '<div class="mq-list">'+rows.map(m=>'<div class="mq-row"><span>'+esc(m.text||'食物')+'</span>'+
         '<b>'+num(m.kcal)+' kcal</b><button class="mq-del" data-action="mq-del" data-id="'+esc(m.id)+'" title="删除">✕</button></div>').join('')+
-      '<div class="mq-sum">'+esc(mqSlot)+'小计 · '+sum+' kcal · 蛋白 '+sm('pro')+' / 脂肪 '+sm('fat')+' / 碳水 '+sm('carb')+' / 纤维 '+sm('fib')+' g</div></div>'
+      '<div class="mq-sum">'+esc(mqSlot)+'小计 · '+sum+' kcal · 碳水 '+sm('carb')+' / 蛋白 '+sm('pro')+' / 脂肪 '+sm('fat')+' / 纤维 '+sm('fib')+' g</div></div>'
     : '<div class="mini" style="margin:2px 0 8px">这一餐还没有记录，在下面添加第一样吧。</div>';
 }
 function renderTrendChart(){
@@ -1663,7 +1663,7 @@ function renderHomeCards(){
   }
   if($('#macroRow')){
     const mac=macroTargets(myId), mSum=macroEaten(myId,t);
-    const defs=[['蛋白质','pro',mac.pro,'#c95f88'],['脂肪','fat',mac.fat,'#e8a13c'],['碳水','carb',mac.carb,'#5b8dd9'],['膳食纤维','fib',mac.fib,'#4a9d7f']];
+    const defs=[['碳水','carb',mac.carb,'#5b8dd9'],['蛋白质','pro',mac.pro,'#c95f88'],['脂肪','fat',mac.fat,'#e8a13c'],['膳食纤维','fib',mac.fib,'#4a9d7f']];
     $('#macroRow').innerHTML='<div class="mini" style="grid-column:1/-1;text-align:center;margin-top:-2px">每日推荐 · 按最近体重 '+(mac.kg>0?(mac.kg*2).toFixed(1)+' 斤':'—（先记体重）')+' 计算 · 圆环为今日已录入占比</div>'+
       defs.map(d=>{ const v=Math.round(mSum[d[1]]*10)/10, tg=d[2], p=tg>0?clamp(Math.round(v/tg*100),0,100):0;
         return '<div class="macro-cell"><div class="macro-ring" data-action="open-mealquick" data-slot="加餐" title="点一下直接录入营养素（计入加餐）" style="--p:'+p+';--mc:'+d[3]+';cursor:pointer"><i><b>'+v+'<small>g</small></b></i></div>'+
@@ -2833,7 +2833,7 @@ function renderDiet(){
   $('#mealSummary').textContent='我今日共记录 '+meals.length+' 餐 · 合计 '+kcalSum(meals)+' kcal';
   $('#mealList').innerHTML=meals.length?meals.map(x=>{
     const m=member(x.memberId);
-    const mm=[['蛋白',x.pro!==undefined?x.pro:x.protein],['脂肪',x.fat],['碳水',x.carb],['纤维',x.fib]].filter(a=>num(a[1])>0).map(a=>a[0]+' '+num(a[1])+' g').join(' / ');
+    const mm=[['碳水',x.carb],['蛋白',x.pro!==undefined?x.pro:x.protein],['脂肪',x.fat],['纤维',x.fib]].filter(a=>num(a[1])>0).map(a=>a[0]+' '+num(a[1])+' g').join(' / ');
     return '<div class="item">'+(x.photo?'<img src="'+esc(x.photo)+'" style="width:38px;height:38px;border-radius:9px;object-fit:cover;flex:none" alt="">':avatarHTML(m,26))+
       '<div class="body"><div class="t1"><span class="tag g">'+esc(x.slot)+'</span>'+(x.photo?'<span class="tag r">📷</span>':'')+esc(x.text||'未填写内容')+'</div><div class="t2">'+esc(m.name)+' · '+fmtDT(x.ts)+(mm?' · '+mm:'')+'</div></div><div class="num">'+num(x.kcal)+'</div>'+delBtn('meals',x.id,x.memberId)+'</div>';
   }).join(''):emptyHTML('🥣','今天还没有饮食记录');
