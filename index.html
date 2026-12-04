@@ -3114,7 +3114,7 @@ function renderPeriod(){
       const ds=Y+'-'+String(M).padStart(2,'0')+'-'+String(d).padStart(2,'0');
       const ph=cyclePhaseOf(ds);
       const onPeriod=map[ds]&&map[ds].indexOf('period')>=0;
-      cells+='<div class="pcal-day'+(map[ds]?' '+map[ds]:'')+(ds===today()?' today':'')+'">'+d+
+      cells+='<div class="pcal-day'+(map[ds]?' '+map[ds]:'')+(ds===today()?' today':'')+'" data-action="pcal-day" data-date="'+ds+'" style="cursor:pointer" title="点一下设为经期开始日">'+d+
         (ph?'<i class="pcal-ph" style="color:'+(onPeriod?'#fff':ph.c)+'">'+ph.n+'</i>':'')+'</div>';
     }
     g.innerHTML=cells;
@@ -3545,6 +3545,18 @@ function bind(){
       if(w){ const pp=[]; if(num(w.waist)>0) pp.push('腰围 '+num(w.waist).toFixed(1)); if(num(w.thigh)>0) pp.push('大腿 '+num(w.thigh).toFixed(1)); if(num(w.calf)>0) pp.push('小腿 '+num(w.calf).toFixed(1));
         toast(fmtDate(ds)+' · '+(num(w.kg)>0?(num(w.kg)*2).toFixed(1)+' 斤':'')+(num(w.kg)>0&&pp.length?' · ':'')+(pp.length?pp.join(' / ')+' cm':'暂无数值')); }
       else toast(fmtDate(ds)+' 暂无记录 · 在首页「体重」卡录入');
+    }
+    else if(a==='pcal-day'){
+      const ds=b.dataset.date;
+      if(!ds||!myId){ if(!myId) identityModal(true); return; }
+      const plist=live(state.periods||[]).filter(p=>p.memberId===myId&&p.startDate)
+        .slice().sort((x,y)=>String(y.startDate).localeCompare(String(x.startDate)));
+      const cycle=plist.length?clamp(num(plist[0].cycle)||28,20,45):28;
+      const pdays=plist.length?clamp(num(plist[0].days)||5,2,10):5;
+      if(!confirm('将 '+fmtDate(ds)+' 设为经期开始日？\n（周期 '+cycle+' 天、经期 '+pdays+' 天沿用上次设置；同一日期重复点击会覆盖）')) return;
+      const now=Date.now();
+      commit(()=>{ upsert('periods','pd_'+myId+'_'+ds,{id:'pd_'+myId+'_'+ds,memberId:myId,startDate:ds,cycle:cycle,days:pdays,ts:now}); });
+      toast('经期开始日已更新为 '+fmtDate(ds)+' · 日历与生理期标注已刷新');
     }
     else if(a==='goto-trend'){
       switchTab('trend');
