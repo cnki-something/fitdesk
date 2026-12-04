@@ -3559,11 +3559,15 @@ function bind(){
       if(!ds||!myId){ if(!myId) identityModal(true); return; }
       const plist=live(state.periods||[]).filter(p=>p.memberId===myId&&p.startDate)
         .slice().sort((x,y)=>String(y.startDate).localeCompare(String(x.startDate)));
-      const has=plist.some(p=>p.startDate===ds);
-      if(has){
-        if(!confirm(fmtDate(ds)+' 已经是经期开始日。\n要撤销（删除）这条记录吗？删除后日历上的粉色标记会消失。')) return;
-        commit(()=>{ let hit=0; state.periods.forEach(y=>{ if(y.memberId===myId&&y.startDate===ds&&!y.deleted){ y.deleted=true; y.ts=Date.now(); hit++; } }); try{ localStorage.setItem('fitdesk:undoHit',String(hit)); }catch(e){} });
-        try{ if(localStorage.getItem('fitdesk:undoHit')==='0') toast('没有找到对应记录，可能已被撤销过'); else toast('已撤销 '+fmtDate(ds)+' 的经期开始记录'); }catch(e){ toast('已撤销 '+fmtDate(ds)+' 的经期开始记录'); }
+      const cov=plist.find(p=>{ const dd=clamp(num(p.days)||5,2,10); const off=Math.round((dayTs(ds)-dayTs(p.startDate))/86400000); return off>=0&&off<dd; });
+      if(cov){
+        const st=cov.startDate;
+        const msg=cov.startDate===ds
+          ? fmtDate(ds)+' 已经是经期开始日。\n要撤销（删除）这条记录吗？删除后日历上的粉色标记会消失。'
+          : fmtDate(ds)+' 在一条经期记录内（开始日 '+fmtDate(st)+'）。\n要撤销这条记录吗？删除后这段粉色标记会消失。';
+        if(!confirm(msg)) return;
+        commit(()=>{ state.periods.forEach(y=>{ if(y.memberId===myId&&y.startDate===st&&!y.deleted){ y.deleted=true; y.ts=Date.now(); } }); });
+        toast('已撤销 '+fmtDate(st)+' 的经期记录');
         return;
       }
       const cycle=plist.length?clamp(num(plist[0].cycle)||28,20,45):28;
