@@ -2242,6 +2242,7 @@ function planUndo(){
   toast('已撤销最近一次计划打卡，课程已回到今日这一练');
 }
 let planSel=null;  // 当前会话的逐段勾选；null=默认全选 ✓，没跟的自己点 ○ 取消
+let planTblOpen={};  // 课程表各行展开状态；undefined=默认（当前练展开，其余收起）
 function planSelArr(sess){ return sess.lines.map((l,i)=>planSel? !!planSel[i] : true); }
 function planSelKcal(sess,sel){
   const mins=sess.lines.reduce((a,l,i)=>a+(sel[i]?lmin(l.text):0),0);
@@ -2289,10 +2290,19 @@ function renderPlanPage(){
       '<div class="mini" style="margin-top:6px;text-align:center">今天不练也没关系，就当休息日 🛌 · 打卡后自动切换到下一天的课程</div>';
   }
   act.innerHTML=ah;
-  tab.innerHTML='<div class="sec-head" style="margin-bottom:8px"><h3 style="font-size:13px"><span class="ic">📋</span>'+esc(c.ph.name)+' · 课程表</h3><span class="mini">每周 5 练</span></div>'+
-    c.ph.sessions.map((s2,i)=>'<div class="item" style="align-items:flex-start'+(i===c.idx?';background:#fdeaf1;border-radius:12px':'')+'">'+
-      '<div class="body" style="flex:1"><div class="t1"><b>第 '+(i+1)+' 练'+(i===c.idx?' · 当前':'')+'</b> <span class="mini">'+esc(s2.tag)+'</span></div>'+
-      s2.lines.map(planLineRow).join('')+'</div><span class="mini" style="flex:none">约 '+s2.mins+' 分钟</span></div>').join('');
+  const rowCat=s2=>s2.lines.map(l=>{ const m=String(l.text).match(/^(可选加量|有氧|无氧|力量|热身|拉伸)/); return m?m[1]:String(l.text).slice(0,4); }).join(' · ');
+  const rowOpen=i=>planTblOpen[i]===undefined?(i===c.idx):!!planTblOpen[i];
+  tab.innerHTML='<div class="sec-head" style="margin-bottom:8px"><h3 style="font-size:13px"><span class="ic">📋</span>'+esc(c.ph.name)+' · 课程表</h3><span class="mini">每周 5 练 · 点行展开</span></div>'+
+    c.ph.sessions.map((s2,i)=>{
+      const open=rowOpen(i);
+      const st='align-items:flex-start;cursor:pointer'+(i===c.idx?';background:#fdeaf1;border-radius:12px':'');
+      return '<div class="item" style="'+st+'" data-action="plan-row" data-i="'+i+'">'+
+        '<div class="body" style="flex:1"><div class="t1"><b>第 '+(i+1)+' 练'+(i===c.idx?' · 当前':'')+'</b> <span class="mini">'+esc(s2.tag)+'</span></div>'+
+        (open
+          ? s2.lines.map(planLineRow).join('')
+          : '<div class="mini" style="margin-top:2px">共 '+s2.lines.length+' 段 · '+esc(rowCat(s2))+'</div>')+
+        '</div><span class="mini" style="flex:none">'+(open?'收起 ▴':'展开 ▾')+'</span></div>';
+    }).join('');
 }
 function renderHomePlan(){
   const body=$('#hpBody'), meta=$('#hpMeta'); if(!body) return;
@@ -3491,6 +3501,11 @@ function bind(){
     else if(a==='wcal-day'){ wcalDayModal(b.dataset.date); }
     else if(a==='plan-checkin'){ planCheckIn(); }
     else if(a==='plan-undo'){ planUndo(); }
+    else if(a==='plan-row'){
+      const i=Number(b.dataset.i);
+      planTblOpen[i]=!(planTblOpen[i]===undefined);
+      renderPlanPage();
+    }
     else if(a==='goto-phase3'){
       const q=loadPlan();
       if(q.phase>=3){ toast('你已经在第 3 阶段了'); return; }
