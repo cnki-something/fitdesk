@@ -885,7 +885,7 @@ a{color:var(--main-d)}
       <div class="pcal-week"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>
       <div class="pcal-grid" id="pcalGrid"></div>
       <div class="legend" style="justify-content:center;gap:16px;margin-top:12px;max-width:520px;margin-left:auto;margin-right:auto">
-        <span><i class="sw" style="background:#e58aa8"></i>经期（含预测）</span>
+        <span><i class="sw" style="background:#e58aa8"></i>经期（手动记录）</span>
         <span><i class="sw" style="background:#fdeae0;box-shadow:0 0 0 1px #e58aa8 inset"></i>经期第 1–3 天 · 休息</span>
         <span><i class="sw" style="background:#fff;box-shadow:0 0 0 2px #c95f88 inset"></i>今天</span>
       </div>
@@ -902,7 +902,7 @@ a{color:var(--main-d)}
         🥚 <b>排卵期</b>（排卵日前后约 3 天，约第 14 天前后）：体重低位平稳、体能接近巅峰，注意补水。<br>
         🌙 <b>黄体期</b>（排卵后到下次经期前）：容易水肿、食欲变大，体重常上涨 1–2 斤，经前最明显——是水分不是脂肪，经期开始后会自然回落，不用焦虑。
       </div>
-      <div class="mini" style="margin-top:8px;text-align:center;font-weight:700;color:var(--main-d)">👆 点日历上的任意日期，可直接设为经期开始日</div>
+      <div class="mini" style="margin-top:8px;text-align:center;font-weight:700;color:var(--main-d)">👆 点日期设为经期开始日；再点已设置的日期可撤销</div>
     </div>
 
     <div class="grid">
@@ -3065,7 +3065,7 @@ function pcalMonth(){
   }
   return periodMonth;
 }
-/* 生成某月的标记：period 经期(含预测)；rest = 经期第 1-3 天（休息窗口） */
+/* 生成某月的标记：period 经期（仅真实手动记录，不画周期预测）；rest = 经期第 1-3 天（休息窗口） */
 function pcalMap(y,m){
   const map={};
   const list=live(state.periods||[]).filter(x=>x.memberId===myId&&x.startDate)
@@ -3082,14 +3082,6 @@ function pcalMap(y,m){
     }
   };
   list.forEach(r=>mark(r.startDate, clamp(num(r.days)||5,2,10)));
-  const lastRec=list[list.length-1];
-  const cycle=clamp(num(lastRec.cycle)||28,20,45);
-  const days=clamp(num(lastRec.days)||5,2,10);
-  for(let k=1;k<=36;k++){
-    const sd=addDays(lastRec.startDate,k*cycle);
-    if(dayTs(sd)>last) break;
-    mark(sd,days);
-  }
   return map;
 }
 function renderPeriod(){
@@ -3567,9 +3559,16 @@ function bind(){
       if(!ds||!myId){ if(!myId) identityModal(true); return; }
       const plist=live(state.periods||[]).filter(p=>p.memberId===myId&&p.startDate)
         .slice().sort((x,y)=>String(y.startDate).localeCompare(String(x.startDate)));
+      const has=plist.some(p=>p.startDate===ds);
+      if(has){
+        if(!confirm(fmtDate(ds)+' 已经是经期开始日。\n要撤销（删除）这条记录吗？删除后日历上的粉色标记会消失。')) return;
+        commit(()=>{ const x=state.periods.find(y=>y.id==='pd_'+myId+'_'+ds); if(x){ x.deleted=true; x.ts=Date.now(); } });
+        toast('已撤销 '+fmtDate(ds)+' 的经期开始记录');
+        return;
+      }
       const cycle=plist.length?clamp(num(plist[0].cycle)||28,20,45):28;
       const pdays=plist.length?clamp(num(plist[0].days)||5,2,10):5;
-      if(!confirm('将 '+fmtDate(ds)+' 设为经期开始日？\n（周期 '+cycle+' 天、经期 '+pdays+' 天沿用上次设置；同一日期重复点击会覆盖）')) return;
+      if(!confirm('将 '+fmtDate(ds)+' 设为经期开始日？\n（周期 '+cycle+' 天、经期 '+pdays+' 天沿用上次设置；重复点击同一日期可撤销）')) return;
       const now=Date.now();
       commit(()=>{ upsert('periods','pd_'+myId+'_'+ds,{id:'pd_'+myId+'_'+ds,memberId:myId,startDate:ds,cycle:cycle,days:pdays,ts:now}); });
       toast('经期开始日已更新为 '+fmtDate(ds)+' · 日历与生理期标注已刷新');
