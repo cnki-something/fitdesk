@@ -2262,10 +2262,10 @@ function renderPlanPage(){
   const head=$('#planHead'), tdy=$('#planToday'), act=$('#planActions'), tab=$('#planTable');
   if(!head) return;
   const c=planCur();
-  head.innerHTML='<div class="preview" style="margin:0">'+
-    '<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px"><b style="font-size:16px">'+esc(c.ph.name)+'</b>'+
+  head.innerHTML='<div style="margin:0;background:linear-gradient(120deg,#fdeaf1,#fff6f9);border-radius:14px;padding:13px 15px">'+
+    '<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px"><b style="font-size:16px;color:var(--main-d)">'+esc(c.ph.name)+'</b>'+
     '<span class="tag">第 '+c.week+' 周 · 第 '+(c.idx+1)+' 练</span></div>'+
-    '<div class="mini" style="margin-top:4px">'+esc(c.ph.desc)+'</div>'+
+    '<div class="mini" style="margin-top:4px;line-height:1.8">'+esc(c.ph.desc)+'</div>'+
     '<div class="pbar" style="margin-top:8px"><i style="width:'+((c.p.phaseDone%5)/5*100).toFixed(0)+'%"></i></div>'+
     '<div class="mini" style="margin-top:4px">本周打卡 '+Math.floor(c.p.phaseDone%5)+'/5'+(c.p.phase===2?' · 第 '+c.round+' 轮':'')+(c.p.phase===1&&c.total?' · 阶段进度 '+c.p.phaseDone+'/'+c.total:'')+'</div>'+
     (c.p.phase<3?'<div class="btn-row" style="margin-top:10px"><button class="btn btn-ghost btn-block" data-action="goto-phase3">💪 提前进入第 3 阶段（有氧 + 无氧 + 力量）</button></div>':'')+
